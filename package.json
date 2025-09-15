@@ -1,0 +1,60 @@
+{
+  "name": "whatsapp-shuttle-bot",
+  "version": "1.0.0",
+  "description": "AI-powered WhatsApp bot for Republic of Whitefield shuttle service with real-time location tracking and intelligent commute assistance",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "nodemon src/index.js",
+    "test": "jest",
+    "build": "npm run build:clean && npm run build:compile",
+    "build:clean": "rimraf dist",
+    "build:compile": "tsc",
+    "lint": "eslint src/**/*.js",
+    "format": "prettier --write src/**/*.js"
+  },
+  "keywords": [
+    "whatsapp",
+    "bot",
+    "shuttle",
+    "transportation",
+    "azure",
+    "ai",
+    "location",
+    "traffic",
+    "automation",
+    "baileys"
+  ],
+  "author": "Jatin Kumar Khilrani",
+  "license": "MIT",
+  "dependencies": {
+    "@whiskeysockets/baileys": "^6.6.0",
+    "axios": "^1.6.0",
+    "qrcode-terminal": "^0.12.0",
+    "dotenv": "^16.3.1",
+    "node-cron": "^3.0.3",
+    "winston": "^3.11.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2",
+    "jest": "^29.7.0",
+    "eslint": "^8.55.0",
+    "prettier": "^3.1.0",
+    "rimraf": "^5.0.5",
+    "typescript": "^5.3.3",
+    "@types/node": "^20.10.0"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=8.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Jatin-Kumar-Khilrani/whatsapp-shuttle-bot.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Jatin-Kumar-Khilrani/whatsapp-shuttle-bot/issues"
+  },
+  "homepage": "https://github.com/Jatin-Kumar-Khilrani/whatsapp-shuttle-bot#readme"
+}
