@@ -1,0 +1,146 @@
+# Azure Container Apps Deployment Configuration
+# Deploy WhatsApp Shuttle Bot with Azure AI Foundry integration
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: shuttle-bot-config
+data:
+  NODE_ENV: "production"
+  LOG_LEVEL: "info"
+  WHATSAPP_SESSION_PATH: "/app/session"
+  
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: shuttle-bot-secrets
+type: Opaque
+stringData:
+  AZURE_OPENAI_ENDPOINT: "YOUR_AZURE_OPENAI_ENDPOINT"
+  AZURE_OPENAI_API_KEY: "YOUR_AZURE_OPENAI_API_KEY"
+  AZURE_OPENAI_DEPLOYMENT_NAME: "gpt-4"
+  POSTGRES_PASSWORD: "your_secure_postgres_password"
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: whatsapp-shuttle-bot
+  labels:
+    app: whatsapp-shuttle-bot
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: whatsapp-shuttle-bot
+  template:
+    metadata:
+      labels:
+        app: whatsapp-shuttle-bot
+    spec:
+      containers:
+      - name: whatsapp-shuttle-bot
+        image: your-registry/whatsapp-shuttle-bot:latest
+        ports:
+        - containerPort: 3000
+        env:
+        - name: NODE_ENV
+          valueFrom:
+            configMapKeyRef:
+              name: shuttle-bot-config
+              key: NODE_ENV
+        - name: LOG_LEVEL
+          valueFrom:
+            configMapKeyRef:
+              name: shuttle-bot-config
+              key: LOG_LEVEL
+        - name: WHATSAPP_SESSION_PATH
+          valueFrom:
+            configMapKeyRef:
+              name: shuttle-bot-config
+              key: WHATSAPP_SESSION_PATH
+        - name: AZURE_OPENAI_ENDPOINT
+          valueFrom:
+            secretKeyRef:
+              name: shuttle-bot-secrets
+              key: AZURE_OPENAI_ENDPOINT
+        - name: AZURE_OPENAI_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: shuttle-bot-secrets
+              key: AZURE_OPENAI_API_KEY
+        - name: AZURE_OPENAI_DEPLOYMENT_NAME
+          valueFrom:
+            secretKeyRef:
+              name: shuttle-bot-secrets
+              key: AZURE_OPENAI_DEPLOYMENT_NAME
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "250m"
+          limits:
+            memory: "1Gi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 3000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 3000
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        volumeMounts:
+        - name: session-storage
+          mountPath: /app/session
+        - name: logs-storage
+          mountPath: /app/logs
+      volumes:
+      - name: session-storage
+        persistentVolumeClaim:
+          claimName: session-pvc
+      - name: logs-storage
+        persistentVolumeClaim:
+          claimName: logs-pvc
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: whatsapp-shuttle-bot-service
+spec:
+  selector:
+    app: whatsapp-shuttle-bot
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 3000
+  type: LoadBalancer
+
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: session-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: logs-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 2Gi
